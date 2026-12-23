@@ -14,22 +14,21 @@ cask "trove" do
 
   auto_updates true
   depends_on arch: :arm64
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura
 
   app "Trove.app"
   binary "#{appdir}/Trove.app/Contents/MacOS/trove"
 
-  uninstall launchctl: "dev.trove.desktop",
-            quit:      "dev.trove.desktop",
-            script:    {
+  # Homebrew runs these on an upgrade too, so the login agent is left for zap: removing it here would turn off
+  # start at login each time.
+  uninstall quit:   "dev.trove.desktop",
+            script: {
               executable:   "#{appdir}/Trove.app/Contents/MacOS/trove",
               args:         ["stop"],
               must_succeed: false,
               sudo:         false,
             }
 
-  zap trash: [
-    "~/Library/Application Support/Trove",
-    "~/Library/LaunchAgents/dev.trove.desktop.plist",
-  ]
+  zap launchctl: "dev.trove.desktop",
+      trash:     "~/Library/Application Support/Trove"
 end
